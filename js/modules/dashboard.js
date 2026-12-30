@@ -1,4 +1,3 @@
-
 /*
  * StockWise - Dashboard Metrics
  * Feature: Dashboard Metrics
@@ -7,58 +6,10 @@
  * inventory value, and stock distribution by category.
  */
 
-// Temporary sample inventory data.
-// We will connect this to the actual product catalogue later.
-const sampleProducts = [
-  {
-    id: 1,
-    name: "Wireless Mouse",
-    category: "Electronics",
-    price: 1500,
-    quantity: 25,
-    reorderLevel: 5
-  },
-  {
-    id: 2,
-    name: "Office Chair",
-    category: "Furniture",
-    price: 8500,
-    quantity: 8,
-    reorderLevel: 5
-  },
-  {
-    id: 3,
-    name: "USB Keyboard",
-    category: "Electronics",
-    price: 2200,
-    quantity: 4,
-    reorderLevel: 5
-  },
-  {
-    id: 4,
-    name: "Printer Paper",
-    category: "Stationery",
-    price: 650,
-    quantity: 40,
-    reorderLevel: 10
-  },
-  {
-    id: 5,
-    name: "Office Desk",
-    category: "Furniture",
-    price: 12000,
-    quantity: 3,
-    reorderLevel: 5
-  },
-  {
-    id: 6,
-    name: "Notebook",
-    category: "Stationery",
-    price: 120,
-    quantity: 2,
-    reorderLevel: 10
-  }
-];
+import {
+  getProducts,
+  subscribeToProducts
+} from "./productStore.js";
 
 // Format monetary values in Kenyan shillings.
 const currencyFormatter = new Intl.NumberFormat("en-KE", {
@@ -118,6 +69,21 @@ function calculateStockDistribution(products) {
   }, {});
 }
 
+// Escape category names before inserting them into HTML.
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    };
+
+    return entities[character];
+  });
+}
+
 // Display the stock distribution as horizontal bars.
 function renderStockDistribution(distribution) {
   const container = document.querySelector("#stock-distribution");
@@ -145,7 +111,7 @@ function renderStockDistribution(distribution) {
     return `
       <div class="distribution-item">
         <div class="distribution-label">
-          <span>${category}</span>
+          <span>${escapeHTML(category)}</span>
           <strong>${quantity} units</strong>
         </div>
 
@@ -157,7 +123,7 @@ function renderStockDistribution(distribution) {
             aria-valuenow="${Math.round(percentage)}"
             aria-valuemin="0"
             aria-valuemax="100"
-            aria-label="${category}: ${quantity} units"
+            aria-label="${escapeHTML(category)}: ${quantity} units"
           ></div>
         </div>
       </div>
@@ -165,34 +131,18 @@ function renderStockDistribution(distribution) {
   }).join("");
 }
 
-// Initialize dashboard functionality.
-export function initDashboard() {
-  const form = document.querySelector("#product-form");
-
-  // Open the product form when an add-product button is clicked.
-  const openForm = () => {
-    if (!form) return;
-
-    form.hidden = false;
-    form.scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
-
-    document.querySelector("#product-name")?.focus();
-  };
-
-  document.querySelector("#quick-add-button")
-    ?.addEventListener("click", openForm);
-
-  document.querySelector("#add-product-button")
-    ?.addEventListener("click", openForm);
-
-  // Calculate and display dashboard statistics.
-  const metrics = calculateMetrics(sampleProducts);
+// Refresh all dashboard figures using the latest product data.
+function refreshDashboard(products) {
+  const metrics = calculateMetrics(products);
   renderMetrics(metrics);
 
-  // Calculate and display stock distribution.
-  const distribution = calculateStockDistribution(sampleProducts);
+  const distribution = calculateStockDistribution(products);
   renderStockDistribution(distribution);
+}
+
+// Initialize dashboard functionality.
+export function initDashboard() {
+  refreshDashboard(getProducts());
+
+  subscribeToProducts(refreshDashboard);
 }
