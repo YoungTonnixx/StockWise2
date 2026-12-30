@@ -1,8 +1,9 @@
+
 /*
  * StockWise - Product Management
- * Feature: Product CRUD
- * Description: Handles creating, displaying, editing and
- * deleting products in the inventory catalogue.
+ * Feature: Product CRUD and Search & Filters
+ * Description: Handles product creation, display, editing,
+ * deletion, searching and filtering.
  */
 
 import {
@@ -18,6 +19,10 @@ const productForm = document.querySelector("#product-form");
 const productTableBody = document.querySelector("#product-table-body");
 const formTitle = document.querySelector("#form-title");
 const formFeedback = document.querySelector("#form-feedback");
+
+const productSearch = document.querySelector("#product-search");
+const categoryFilter = document.querySelector("#category-filter");
+const stockFilter = document.querySelector("#stock-filter");
 
 const productFields = {
   id: document.querySelector("#product-id"),
@@ -81,11 +86,63 @@ function escapeHTML(value) {
   });
 }
 
-// Display all products in the catalogue.
-function renderProducts() {
-  const products = getProducts();
+// Filter products by search term, category and stock status.
+function filterProducts(products) {
+  const searchTerm = productSearch.value.trim().toLowerCase();
+  const selectedCategory = categoryFilter.value;
+  const selectedStockStatus = stockFilter.value;
 
-  if (products.length === 0) {
+  return products.filter((product) => {
+    const matchesSearch =
+      product.name.toLowerCase().includes(searchTerm) ||
+      product.sku.toLowerCase().includes(searchTerm) ||
+      product.category.toLowerCase().includes(searchTerm);
+
+    const matchesCategory =
+      selectedCategory === "all" ||
+      product.category.toLowerCase() === selectedCategory.toLowerCase();
+
+    const matchesStockStatus =
+      selectedStockStatus === "all" ||
+      getStockStatus(product) === selectedStockStatus;
+
+    return matchesSearch && matchesCategory && matchesStockStatus;
+  });
+}
+
+// Populate the category filter using existing product categories.
+function updateCategoryFilter(products) {
+  const selectedCategory = categoryFilter.value;
+
+  const categories = [
+    ...new Set(products.map((product) => product.category))
+  ].sort((a, b) => a.localeCompare(b));
+
+  categoryFilter.innerHTML = `
+    <option value="all">All categories</option>
+    ${categories.map((category) => `
+      <option value="${escapeHTML(category)}">
+        ${escapeHTML(category)}
+      </option>
+    `).join("")}
+  `;
+
+  const matchingCategory = categories.find((category) => {
+    return category.toLowerCase() === selectedCategory.toLowerCase();
+  });
+
+  categoryFilter.value = matchingCategory || "all";
+}
+
+// Display products matching the active filters.
+function renderProducts() {
+  const allProducts = getProducts();
+
+  updateCategoryFilter(allProducts);
+
+  const filteredProducts = filterProducts(allProducts);
+
+  if (allProducts.length === 0) {
     productTableBody.innerHTML = `
       <tr>
         <td colspan="7" class="empty-cell">
@@ -97,7 +154,19 @@ function renderProducts() {
     return;
   }
 
-  productTableBody.innerHTML = products.map((product) => {
+  if (filteredProducts.length === 0) {
+    productTableBody.innerHTML = `
+      <tr>
+        <td colspan="7" class="empty-cell">
+          No products match your search or filters.
+        </td>
+      </tr>
+    `;
+
+    return;
+  }
+
+  productTableBody.innerHTML = filteredProducts.map((product) => {
     const status = getStockStatus(product);
 
     return `
@@ -274,7 +343,7 @@ function handleTableActions(event) {
   }
 }
 
-// Initialize product management.
+// Initialize product management and filtering.
 export function initProducts() {
   document.querySelector("#quick-add-button")
     ?.addEventListener("click", () => openProductForm());
@@ -291,6 +360,10 @@ export function initProducts() {
   productForm.addEventListener("submit", saveProduct);
 
   productTableBody.addEventListener("click", handleTableActions);
+
+  productSearch.addEventListener("input", renderProducts);
+  categoryFilter.addEventListener("change", renderProducts);
+  stockFilter.addEventListener("change", renderProducts);
 
   renderProducts();
 }
