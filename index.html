@@ -48,7 +48,12 @@
         <div class="form-grid">
           <label>Product name<input id="product-name" maxlength="80" required placeholder="e.g. Wireless Mouse"></label>
           <label>SKU<input id="product-sku" maxlength="24" required placeholder="e.g. ELE-001"></label>
-          <label>Category<input id="product-category" maxlength="50" required placeholder="e.g. Electronics"></label>
+          <label>
+  Category
+  <select id="product-category" required>
+    <option value="">Select a category</option>
+  </select>
+</label>
           <label>Unit price (KES)<input id="product-price" type="number" min="0" step="0.01" required placeholder="0.00"></label>
           <label>Quantity in stock<input id="product-quantity" type="number" min="0" step="1" required placeholder="0"></label>
           <label>Reorder level<input id="product-reorder-level" type="number" min="0" step="1" value="5" required></label>
@@ -57,7 +62,107 @@
       </form>
       <div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Unit price</th><th>Quantity</th><th>Status</th><th>Actions</th></tr></thead><tbody id="product-table-body"><tr><td colspan="7" class="empty-cell">No products yet. Add your first product.</td></tr></tbody></table></div>
     </section>
-    <section id="categories" class="panel page-section"><div class="panel-heading"><div><p class="eyebrow">ORGANISATION</p><h2>Categories</h2><p class="muted">Group products into useful categories.</p></div></div><div id="category-list" class="placeholder-grid"><div class="empty-state"><span class="empty-icon">▦</span><strong>Categories will appear here</strong><p>Category management is part of the next development stage.</p></div></div></section>
+  
+<section id="categories" class="panel page-section">
+
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow">ORGANISATION</p>
+      <h2>Categories</h2>
+      <p class="muted">Organise and manage your inventory categories.</p>
+    </div>
+
+    <button
+      class="primary-button"
+      type="button"
+      id="add-category-button"
+    >
+      + New category
+    </button>
+  </div>
+
+  <!-- Category creation and editing form -->
+  <form id="category-form" class="product-form" hidden>
+
+    <div class="form-heading">
+      <div>
+        <p class="eyebrow">CATEGORY DETAILS</p>
+        <h3 id="category-form-title">Add a category</h3>
+      </div>
+
+      <button
+        type="button"
+        class="icon-button"
+        id="close-category-form"
+        aria-label="Close category form"
+      >
+        ×
+      </button>
+    </div>
+
+    <input type="hidden" id="category-id">
+
+    <div class="form-grid">
+
+      <label>
+        Category name
+        <input
+          id="category-name"
+          type="text"
+          maxlength="50"
+          required
+          placeholder="e.g. Electronics"
+        >
+      </label>
+
+      <label>
+        Description
+        <input
+          id="category-description"
+          type="text"
+          maxlength="150"
+          required
+          placeholder="Describe this category"
+        >
+      </label>
+
+    </div>
+
+    <div class="form-actions">
+      <button class="primary-button" type="submit">
+        Save category
+      </button>
+
+      <button
+        class="secondary-button"
+        type="button"
+        id="cancel-category-form"
+      >
+        Cancel
+      </button>
+    </div>
+
+    <p
+      id="category-form-feedback"
+      class="form-feedback"
+      aria-live="polite"
+    ></p>
+
+  </form>
+
+  <!-- Categories will be rendered here by JavaScript -->
+  <div id="category-list" class="placeholder-grid">
+
+    <div class="empty-state">
+      <span class="empty-icon">▦</span>
+      <strong>Loading categories...</strong>
+      <p>Your inventory categories will appear here.</p>
+    </div>
+
+  </div>
+
+</section>
+
     <section id="inventory" class="panel page-section"><div class="panel-heading"><div><p class="eyebrow">STOCK CONTROL</p><h2>Inventory movements</h2><p class="muted">Track stock received, issued and adjusted.</p></div></div><div id="movement-list" class="empty-state"><span class="empty-icon">⇄</span><strong>No movements recorded</strong><p>Stock-in and stock-out history will be developed in a later feature.</p></div></section>
     <section id="reports" class="panel page-section"><div class="panel-heading"><div><p class="eyebrow">INSIGHTS</p><h2>Reports</h2><p class="muted">Understand stock levels and inventory value.</p></div></div><div id="reports-content" class="empty-state"><span class="empty-icon">▧</span><strong>Reports are not available yet</strong><p>Reporting tools will be added in a later feature.</p></div></section>
     <footer class="app-footer">StockWise · A Git, JavaScript and API learning project</footer>

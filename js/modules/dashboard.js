@@ -1,6 +1,7 @@
+
 /*
  * StockWise - Dashboard Metrics
- * Feature: Dashboard Metrics
+ * Feature: Dashboard Metrics and Category Integration
  * Description: Calculates and displays inventory statistics,
  * including product count, stock quantity, low-stock items,
  * inventory value, and stock distribution by category.
@@ -10,6 +11,11 @@ import {
   getProducts,
   subscribeToProducts
 } from "./productStore.js";
+
+import {
+  getCategoryById,
+  subscribeToCategories
+} from "./categoryStore.js";
 
 // Format monetary values in Kenyan shillings.
 const currencyFormatter = new Intl.NumberFormat("en-KE", {
@@ -57,13 +63,17 @@ function renderMetrics(metrics) {
     currencyFormatter.format(metrics.inventoryValue);
 }
 
-// Group products by category and calculate their stock quantities.
+// Group products by category ID and calculate stock quantities.
 function calculateStockDistribution(products) {
   return products.reduce((distribution, product) => {
-    const category = product.category;
+    const category = getCategoryById(product.categoryId);
 
-    distribution[category] =
-      (distribution[category] || 0) + product.quantity;
+    const categoryName = category
+      ? category.name
+      : "Unknown category";
+
+    distribution[categoryName] =
+      (distribution[categoryName] || 0) + product.quantity;
 
     return distribution;
   }, {});
@@ -93,7 +103,13 @@ function renderStockDistribution(distribution) {
   const categories = Object.entries(distribution);
 
   if (categories.length === 0) {
-    container.textContent = "No stock data available.";
+    container.className = "empty-state";
+    container.innerHTML = `
+      <span class="empty-icon">▥</span>
+      <strong>No stock data yet</strong>
+      <p>Add products to see your stock distribution.</p>
+    `;
+
     return;
   }
 
@@ -132,7 +148,9 @@ function renderStockDistribution(distribution) {
 }
 
 // Refresh all dashboard figures using the latest product data.
-function refreshDashboard(products) {
+function refreshDashboard() {
+  const products = getProducts();
+
   const metrics = calculateMetrics(products);
   renderMetrics(metrics);
 
@@ -142,7 +160,8 @@ function refreshDashboard(products) {
 
 // Initialize dashboard functionality.
 export function initDashboard() {
-  refreshDashboard(getProducts());
+  refreshDashboard();
 
   subscribeToProducts(refreshDashboard);
+  subscribeToCategories(refreshDashboard);
 }

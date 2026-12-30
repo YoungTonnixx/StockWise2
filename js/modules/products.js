@@ -1,9 +1,9 @@
 
 /*
  * StockWise - Product Management
- * Feature: Product CRUD and Search & Filters
+ * Feature: Product CRUD, Search & Filters, Category Integration
  * Description: Handles product creation, display, editing,
- * deletion, searching and filtering.
+ * deletion, searching and filtering using category IDs.
  */
 
 import {
@@ -12,6 +12,12 @@ import {
   updateProduct,
   deleteProduct
 } from "./productStore.js";
+
+import {
+  getCategories,
+  getCategoryById,
+  subscribeToCategories
+} from "./categoryStore.js";
 
 let editingProductId = null;
 
@@ -41,14 +47,8 @@ function generateProductId() {
 
 // Determine the stock status of a product.
 function getStockStatus(product) {
-  if (product.quantity === 0) {
-    return "out-of-stock";
-  }
-
-  if (product.quantity <= product.reorderLevel) {
-    return "low-stock";
-  }
-
+  if (product.quantity === 0) return "out-of-stock";
+  if (product.quantity <= product.reorderLevel) return "low-stock";
   return "in-stock";
 }
 
@@ -86,6 +86,55 @@ function escapeHTML(value) {
   });
 }
 
+// Populate the product form category dropdown.
+function updateProductCategoryOptions() {
+  const selectedCategory = productFields.category.value;
+  const categories = getCategories();
+
+  productFields.category.innerHTML = `
+    <option value="">Select a category</option>
+
+    ${categories.map((category) => `
+      <option value="${escapeHTML(category.id)}">
+        ${escapeHTML(category.name)}
+      </option>
+    `).join("")}
+  `;
+
+  const categoryStillExists = categories.some((category) => {
+    return category.id === selectedCategory;
+  });
+
+  productFields.category.value = categoryStillExists
+    ? selectedCategory
+    : "";
+}
+
+// Populate the product category filter.
+function updateCategoryFilter() {
+  const selectedCategory = categoryFilter.value;
+
+  const categories = getCategories();
+
+  categoryFilter.innerHTML = `
+    <option value="all">All categories</option>
+
+    ${categories.map((category) => `
+      <option value="${escapeHTML(category.id)}">
+        ${escapeHTML(category.name)}
+      </option>
+    `).join("")}
+  `;
+
+  const categoryStillExists = categories.some((category) => {
+    return category.id === selectedCategory;
+  });
+
+  categoryFilter.value = categoryStillExists
+    ? selectedCategory
+    : "all";
+}
+
 // Filter products by search term, category and stock status.
 function filterProducts(products) {
   const searchTerm = productSearch.value.trim().toLowerCase();
@@ -93,14 +142,17 @@ function filterProducts(products) {
   const selectedStockStatus = stockFilter.value;
 
   return products.filter((product) => {
+    const category = getCategoryById(product.categoryId);
+    const categoryName = category?.name || "";
+
     const matchesSearch =
       product.name.toLowerCase().includes(searchTerm) ||
       product.sku.toLowerCase().includes(searchTerm) ||
-      product.category.toLowerCase().includes(searchTerm);
+      categoryName.toLowerCase().includes(searchTerm);
 
     const matchesCategory =
       selectedCategory === "all" ||
-      product.category.toLowerCase() === selectedCategory.toLowerCase();
+      product.categoryId === selectedCategory;
 
     const matchesStockStatus =
       selectedStockStatus === "all" ||
@@ -110,35 +162,11 @@ function filterProducts(products) {
   });
 }
 
-// Populate the category filter using existing product categories.
-function updateCategoryFilter(products) {
-  const selectedCategory = categoryFilter.value;
-
-  const categories = [
-    ...new Set(products.map((product) => product.category))
-  ].sort((a, b) => a.localeCompare(b));
-
-  categoryFilter.innerHTML = `
-    <option value="all">All categories</option>
-    ${categories.map((category) => `
-      <option value="${escapeHTML(category)}">
-        ${escapeHTML(category)}
-      </option>
-    `).join("")}
-  `;
-
-  const matchingCategory = categories.find((category) => {
-    return category.toLowerCase() === selectedCategory.toLowerCase();
-  });
-
-  categoryFilter.value = matchingCategory || "all";
-}
-
 // Display products matching the active filters.
 function renderProducts() {
   const allProducts = getProducts();
 
-  updateCategoryFilter(allProducts);
+  updateCategoryFilter();
 
   const filteredProducts = filterProducts(allProducts);
 
@@ -168,12 +196,13 @@ function renderProducts() {
 
   productTableBody.innerHTML = filteredProducts.map((product) => {
     const status = getStockStatus(product);
+    const category = getCategoryById(product.categoryId);
 
     return `
       <tr>
         <td class="product-name">${escapeHTML(product.name)}</td>
         <td>${escapeHTML(product.sku)}</td>
-        <td>${escapeHTML(product.category)}</td>
+        <td>${escapeHTML(category?.name || "Unknown category")}</td>
         <td>${formatCurrency(product.price)}</td>
         <td>${product.quantity}</td>
         <td>
@@ -214,6 +243,8 @@ function openProductForm(product = null) {
 
   formFeedback.textContent = "";
 
+  updateProductCategoryOptions();
+
   if (product) {
     editingProductId = product.id;
     formTitle.textContent = "Edit product";
@@ -221,7 +252,7 @@ function openProductForm(product = null) {
     productFields.id.value = product.id;
     productFields.name.value = product.name;
     productFields.sku.value = product.sku;
-    productFields.category.value = product.category;
+    productFields.category.value = product.categoryId;
     productFields.price.value = product.price;
     productFields.quantity.value = product.quantity;
     productFields.reorderLevel.value = product.reorderLevel;
@@ -264,7 +295,7 @@ function saveProduct(event) {
     id: editingProductId || generateProductId(),
     name: productFields.name.value.trim(),
     sku: productFields.sku.value.trim(),
-    category: productFields.category.value.trim(),
+    categoryId: productFields.category.value,
     price: Number(productFields.price.value),
     quantity: Number(productFields.quantity.value),
     reorderLevel: Number(productFields.reorderLevel.value)
@@ -273,7 +304,8 @@ function saveProduct(event) {
   if (
     !product.name ||
     !product.sku ||
-    !product.category ||
+    !product.categoryId ||
+    !getCategoryById(product.categoryId) ||
     !Number.isFinite(product.price) ||
     !Number.isFinite(product.quantity) ||
     !Number.isFinite(product.reorderLevel) ||
@@ -281,7 +313,9 @@ function saveProduct(event) {
     product.quantity < 0 ||
     product.reorderLevel < 0
   ) {
-    formFeedback.textContent = "Please enter valid product information.";
+    formFeedback.textContent =
+      "Please enter valid product information and select a category.";
+
     return;
   }
 
@@ -334,13 +368,8 @@ function handleTableActions(event) {
   const id = button.dataset.id;
   const action = button.dataset.action;
 
-  if (action === "edit") {
-    editProduct(id);
-  }
-
-  if (action === "delete") {
-    deleteProductFromCatalogue(id);
-  }
+  if (action === "edit") editProduct(id);
+  if (action === "delete") deleteProductFromCatalogue(id);
 }
 
 // Initialize product management and filtering.
@@ -358,12 +387,17 @@ export function initProducts() {
     ?.addEventListener("click", closeProductForm);
 
   productForm.addEventListener("submit", saveProduct);
-
   productTableBody.addEventListener("click", handleTableActions);
 
   productSearch.addEventListener("input", renderProducts);
   categoryFilter.addEventListener("change", renderProducts);
   stockFilter.addEventListener("change", renderProducts);
 
+  subscribeToCategories(() => {
+    updateProductCategoryOptions();
+    renderProducts();
+  });
+
+  updateProductCategoryOptions();
   renderProducts();
 }
