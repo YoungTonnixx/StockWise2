@@ -260,7 +260,71 @@
 
 </section>
 
-    <section id="reports" class="panel page-section"><div class="panel-heading"><div><p class="eyebrow">INSIGHTS</p><h2>Reports</h2><p class="muted">Understand stock levels and inventory value.</p></div></div><div id="reports-content" class="empty-state"><span class="empty-icon">▧</span><strong>Reports are not available yet</strong><p>Reporting tools will be added in a later feature.</p></div></section>
+    
+<section id="reports" class="panel page-section">
+
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow">INSIGHTS</p>
+      <h2>Inventory Reports</h2>
+      <p class="muted">
+        Analyse inventory levels, valuation and stock movements.
+      </p>
+    </div>
+  </div>
+
+  <div class="report-toolbar">
+
+    <label>
+      Report type
+      <select id="report-type">
+        <option value="summary">Inventory Summary</option>
+        <option value="valuation">Stock Valuation</option>
+        <option value="low-stock">Low-Stock Report</option>
+        <option value="out-of-stock">Out-of-Stock Report</option>
+        <option value="movements">Inventory Movement Report</option>
+        <option value="categories">Category Report</option>
+      </select>
+    </label>
+
+    <label>
+      Category
+      <select id="report-category">
+        <option value="all">All categories</option>
+      </select>
+    </label>
+
+    <label>
+      Start date
+      <input id="report-start-date" type="date">
+    </label>
+
+    <label>
+      End date
+      <input id="report-end-date" type="date">
+    </label>
+
+    <button
+      type="button"
+      class="secondary-button"
+      id="export-report-button"
+      disabled
+    >
+      Export CSV
+    </button>
+
+  </div>
+
+  <div id="reports-content">
+    <div class="empty-state">
+      <span class="empty-icon">▧</span>
+      <strong>Preparing reports...</strong>
+      <p>Inventory reports will appear here.</p>
+    </div>
+  </div>
+
+</section>
+
     <footer class="app-footer">StockWise · A Git, JavaScript and API learning project</footer>
   </main>
 </div>
