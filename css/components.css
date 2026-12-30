@@ -38,3 +38,55 @@
   background: #176b58;
   transition: width 0.5s ease;
 }
+
+/* =========================================
+   Inventory Movement Styling
+========================================= */
+
+.movement-history {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.movement-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.movement-badge.stock-in {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.movement-badge.stock-out {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.movement-badge.adjustment {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+#movement-form {
+  margin-bottom: 30px;
+}
+
+#movement-list .table-wrap {
+  margin-top: 0;
+}
+
+@media (max-width: 768px) {
+  .movement-history {
+    overflow-x: auto;
+  }
+
+  #movement-form .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

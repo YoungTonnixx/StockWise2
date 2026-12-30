@@ -10,7 +10,8 @@ import {
   getProducts,
   addProduct,
   updateProduct,
-  deleteProduct
+  deleteProduct,
+  subscribeToProducts
 } from "./productStore.js";
 
 import {
@@ -373,6 +374,7 @@ function handleTableActions(event) {
 }
 
 // Initialize product management and filtering.
+// Initialize product management and filtering.
 export function initProducts() {
   document.querySelector("#quick-add-button")
     ?.addEventListener("click", () => openProductForm());
@@ -387,12 +389,17 @@ export function initProducts() {
     ?.addEventListener("click", closeProductForm);
 
   productForm.addEventListener("submit", saveProduct);
+
   productTableBody.addEventListener("click", handleTableActions);
 
   productSearch.addEventListener("input", renderProducts);
   categoryFilter.addEventListener("change", renderProducts);
   stockFilter.addEventListener("change", renderProducts);
 
+  // Refresh the product table whenever product data changes.
+  subscribeToProducts(renderProducts);
+
+  // Refresh category-related controls when categories change.
   subscribeToCategories(() => {
     updateProductCategoryOptions();
     renderProducts();

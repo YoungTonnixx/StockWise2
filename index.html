@@ -163,7 +163,103 @@
 
 </section>
 
-    <section id="inventory" class="panel page-section"><div class="panel-heading"><div><p class="eyebrow">STOCK CONTROL</p><h2>Inventory movements</h2><p class="muted">Track stock received, issued and adjusted.</p></div></div><div id="movement-list" class="empty-state"><span class="empty-icon">⇄</span><strong>No movements recorded</strong><p>Stock-in and stock-out history will be developed in a later feature.</p></div></section>
+   
+<section id="inventory" class="panel page-section">
+
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow">STOCK CONTROL</p>
+      <h2>Inventory Movements</h2>
+      <p class="muted">
+        Record and monitor changes in inventory quantities.
+      </p>
+    </div>
+  </div>
+
+  <form id="movement-form" class="product-form">
+
+    <div class="form-heading">
+      <div>
+        <p class="eyebrow">STOCK TRANSACTION</p>
+        <h3>Record inventory movement</h3>
+      </div>
+    </div>
+
+    <div class="form-grid">
+
+      <label>
+        Select product
+        <select id="movement-product" required>
+          <option value="">Select a product</option>
+        </select>
+      </label>
+
+      <label>
+        Movement type
+        <select id="movement-type" required>
+          <option value="">Select movement type</option>
+          <option value="stock-in">Stock In</option>
+          <option value="stock-out">Stock Out</option>
+          <option value="adjustment">Stock Adjustment</option>
+        </select>
+      </label>
+
+      <label>
+        Quantity
+        <input
+          id="movement-quantity"
+          type="number"
+          min="0"
+          step="1"
+          required
+          placeholder="Enter quantity"
+        >
+      </label>
+
+      <label>
+        Notes
+        <input
+          id="movement-notes"
+          type="text"
+          maxlength="200"
+          placeholder="Optional transaction notes"
+        >
+      </label>
+
+    </div>
+
+    <div class="form-actions">
+      <button class="primary-button" type="submit">
+        Record movement
+      </button>
+    </div>
+
+    <p
+      id="movement-feedback"
+      class="form-feedback"
+      aria-live="polite"
+    ></p>
+
+  </form>
+
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow">TRANSACTION RECORDS</p>
+      <h2>Movement History</h2>
+      <p class="muted">
+        Review previously recorded inventory movements.
+      </p>
+    </div>
+  </div>
+
+  <div id="movement-list" class="empty-state">
+    <span class="empty-icon">⇄</span>
+    <strong>No movements recorded</strong>
+    <p>Stock movements will appear here.</p>
+  </div>
+
+</section>
+
     <section id="reports" class="panel page-section"><div class="panel-heading"><div><p class="eyebrow">INSIGHTS</p><h2>Reports</h2><p class="muted">Understand stock levels and inventory value.</p></div></div><div id="reports-content" class="empty-state"><span class="empty-icon">▧</span><strong>Reports are not available yet</strong><p>Reporting tools will be added in a later feature.</p></div></section>
     <footer class="app-footer">StockWise · A Git, JavaScript and API learning project</footer>
   </main>
